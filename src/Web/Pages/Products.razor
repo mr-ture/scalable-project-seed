@@ -1,0 +1,76 @@
+@page "/products"
+@using ScalableProjectSeed.Web.Models
+@using ScalableProjectSeed.Web.Services
+@inject ProductService ProductService
+
+<PageTitle>Products</PageTitle>
+
+<h1>Products</h1>
+
+<p>Manage products in the system.</p>
+
+@if (products == null)
+{
+    <p><em>Loading...</em></p>
+}
+else if (!products.Any())
+{
+    <p><em>No products found.</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var product in products)
+            {
+                <tr>
+                    <td>@product.Name</td>
+                    <td>@product.Description</td>
+                    <td>$@product.Price.ToString("F2")</td>
+                    <td>
+                        @if (product.Stock > 0)
+                        {
+                            <span class="badge bg-success">@product.Stock</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Out of Stock</span>
+                        }
+                    </td>
+                    <td>@product.CreatedAt.ToShortDateString()</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" @onclick="() => DeleteProduct(product.Id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<ProductDto>? products;
+
+    protected override async Task OnInitializedAsync()
+    {
+        products = await ProductService.GetAllProductsAsync();
+    }
+
+    private async Task DeleteProduct(Guid id)
+    {
+        var success = await ProductService.DeleteProductAsync(id);
+        if (success)
+        {
+            products = await ProductService.GetAllProductsAsync();
+        }
+    }
+}
